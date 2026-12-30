@@ -1,0 +1,57 @@
+{
+  "schema": "vmtrace-manifest/1",
+  "trace": {
+    "file": "trace.bin",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "encoding": "vmtrace-bin/1",
+    "record_count": 12480,
+    "insn_count": 12351
+  },
+  "arch": "x86_64",
+  "os": "windows",
+  "tier": "B",
+  "capture": {
+    "tracer": "dynamorio",
+    "tracer_version": "11.3.0",
+    "os_build": "22631.4460",
+    "started_at": "2026-12-30T12:00:00Z",
+    "clock": {
+      "kind": "qpc",
+      "frequency_hz": 10000000
+    },
+    "regions": [
+      {
+        "name": "vm-handler-pool",
+        "start": "0x1d0000",
+        "end": "0x1f0000",
+        "note": "suspected dynamically generated handlers"
+      }
+    ],
+    "options": {
+      "max_insns": 5000000,
+      "module_filter": "sample.exe",
+      "snapshot_interval": 4096
+    },
+    "dropped_insns": 0
+  },
+  "threads": [
+    {
+      "tid": 4128,
+      "pid": 5120,
+      "image_id": 1,
+      "exit_code": 0,
+      "start_insn": 0
+    }
+  ],
+  "images": [
+    {
+      "id": 1,
+      "name": "sample.exe",
+      "guest_path": "C:\\Users\\analyst\\sample.exe",
+      "base": "0x140000000",
+      "size": 65536,
+      "file": "modules/1_sample.exe"
+    }
+  ],
+  "notes": "Illustrative manifest only. The sha256 is the SHA-256 of an empty file and does not match a real trace.bin; trace.bin and modules/ are not included in this example."
+}

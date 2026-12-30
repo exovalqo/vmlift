@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VMTrace manifest v1",
+  "description": "Metadata for a VMTrace v1 capture package (manifest.json). The binary trace stream is specified in docs/vmtrace-v1.md.",
+  "type": "object",
+  "required": ["schema", "trace", "arch", "os", "tier", "capture", "threads", "images"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "vmtrace-manifest/1"
+    },
+    "trace": {
+      "type": "object",
+      "required": ["file", "sha256", "encoding", "record_count", "insn_count"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to the binary trace relative to the package directory; must stay inside the package."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "encoding": {
+          "const": "vmtrace-bin/1"
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "insn_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "arch": {
+      "const": "x86_64"
+    },
+    "os": {
+      "const": "windows"
+    },
+    "tier": {
+      "enum": ["A", "B"]
+    },
+    "capture": {
+      "type": "object",
+      "required": ["tracer", "tracer_version", "started_at", "regions", "dropped_insns"],
+      "additionalProperties": false,
+      "properties": {
+        "tracer": {
+          "enum": ["dynamorio", "pin", "tinyinst", "frida-stalker", "custom"]
+        },
+        "tracer_version": {
+          "type": "string"
+        },
+        "os_build": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": ["qpc", "monotonic", "none"]
+            },
+            "frequency_hz": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "start", "end"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "$ref": "#/$defs/address"
+              },
+              "end": {
+                "$ref": "#/$defs/address"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "dropped_insns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "threads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["tid", "pid"],
+        "additionalProperties": false,
+        "properties": {
+          "tid": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "pid": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "image_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exit_code": {
+            "type": ["integer", "null"]
+          },
+          "start_insn": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "base", "size"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guest_path": {
+            "type": "string"
+          },
+          "base": {
+            "$ref": "#/$defs/address"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]+$"
+    }
+  }
+}
